@@ -2,6 +2,40 @@
 import streamlit as st
 import backend as demo
 
+from io import BytesIO
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+from reportlab.lib.styles import getSampleStyleSheet
+
+def generate_chat_pdf(chat_history):
+    buffer = BytesIO()
+
+    doc = SimpleDocTemplate(buffer)
+    styles = getSampleStyleSheet()
+
+    content = []
+
+    title = Paragraph("Memory Chatbot - Conversation History", styles["Title"])
+    content.append(title)
+    content.append(Spacer(1, 12))
+
+    for message in chat_history:
+
+        role = message["role"].capitalize()
+        text = message["text"]
+
+        paragraph = Paragraph(
+            f"<b>{role}:</b> {text}",
+            styles["BodyText"]
+        )
+
+        content.append(paragraph)
+        content.append(Spacer(1, 8))
+
+    doc.build(content)
+
+    buffer.seek(0)
+    return buffer
+
 st.set_page_config(
     page_title="Gemini Chatbot",
     page_icon="📌",
@@ -14,12 +48,14 @@ st.caption("Powered by Google Gemini + LangChain")
 
 with st.sidebar:
     st.header("Controls")
+
     if st.button("Clear Conversation", use_container_width=True):
         st.session_state.memory = demo.create_conversation_chain()
         st.session_state.chat_history = []
         st.rerun()
 
     st.divider()
+
     st.markdown(
         "**About this bot**\n\n"
         "- Uses summary-buffer memory\n"
@@ -27,6 +63,20 @@ with st.sidebar:
         "- Model: `gemini-2.5-flash`"
     )
 
+    st.divider()
+
+    if st.session_state.get("chat_history"):
+        pdf_file = generate_chat_pdf(
+            st.session_state.chat_history
+        )
+
+        st.download_button(
+    label="📄 Export Chat as PDF",
+    data=pdf_file,
+    file_name="chat_history.pdf",
+    mime="application/pdf",
+    use_container_width=True
+)
 
 if "memory" not in st.session_state:
     st.session_state.memory = demo.create_conversation_chain()
