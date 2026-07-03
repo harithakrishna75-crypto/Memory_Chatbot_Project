@@ -9,6 +9,7 @@ A conversational AI chatbot built with Google Gemini, LangChain, and Streamlit t
 - ConversationSummaryBufferMemory for long conversations
 - Streamlit-based chat interface
 - Session memory reset functionality
+- Export chat history as PDF
 - Secure API key management through environment variables
 
 ## Tech Stack
